@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Reader">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<title>Reader</title>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-toc" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M4 20h7M14.5 4.5l5 5L10 19l-5.5.5.5-5.5z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+  <symbol id="i-words" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3M8 8h7M8 11.5h5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5zM15 20v-4h4M8.5 9h7M8.5 12.5h4"/></symbol>
+  <symbol id="i-define" viewBox="0 0 24 24"><path d="M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM15.5 15.5 20 20"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M6 12H5v8.5h14V12h-1"/></symbol>
+</svg>
+
+<!-- ============ LIBRARY ============ -->
+<section id="library" class="screen">
+  <header class="lib-header">
+    <h1>Library</h1>
+    <div class="lib-actions">
+      <button id="btn-words" class="chip" aria-label="Saved words"><svg class="ic"><use href="#i-words"/></svg><span>Words</span></button>
+      <button id="btn-menu" class="chip icon-only" aria-label="More options"><svg class="ic"><use href="#i-more"/></svg></button>
+      <button id="btn-import" class="chip primary"><svg class="ic"><use href="#i-plus"/></svg><span>Add book</span></button>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Filter books">
+    <button role="tab" data-filter="reading">Reading <span class="count"></span></button>
+    <button role="tab" data-filter="toread">To read <span class="count"></span></button>
+    <button role="tab" data-filter="finished">Finished <span class="count"></span></button>
+    <button role="tab" data-filter="all">All <span class="count"></span></button>
+  </nav>
+  <div id="book-grid" class="grid" aria-live="polite"></div>
+  <div id="empty" class="empty" hidden>
+    <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+    <h2 id="empty-title">Your shelf is empty</h2>
+    <p id="empty-text">Add an EPUB from the Files app to start reading.</p>
+    <div class="empty-actions">
+      <button class="chip primary" data-action="import"><svg class="ic"><use href="#i-plus"/></svg><span>Add book</span></button>
+      <button class="chip" data-action="sample">Open the guide book</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ READER ============ -->
+<section id="reader" class="screen" hidden>
+  <div id="viewer"></div>
+
+  <header id="reader-top" class="rbar top">
+    <button id="btn-back" class="rbtn" aria-label="Back to library"><svg class="ic"><use href="#i-back"/></svg><span>Library</span></button>
+    <div id="reader-title" class="rtitle"></div>
+    <div class="rbar-actions">
+      <button id="btn-toc" class="rbtn" aria-label="Contents"><svg class="ic"><use href="#i-toc"/></svg></button>
+      <button id="btn-hls" class="rbtn" aria-label="Highlights and notes"><svg class="ic"><use href="#i-mark"/></svg></button>
+      <button id="btn-aa" class="rbtn aa" aria-label="Text settings">Aa</button>
+    </div>
+  </header>
+
+  <footer id="reader-bottom" class="rbar bottom">
+    <input type="range" id="slider" min="0" max="1" step="0.0005" value="0" aria-label="Position in book">
+    <div class="rmeta"><span id="loc-chapter"></span><span id="loc-pct"></span></div>
+  </footer>
+
+  <div id="mini-status" aria-hidden="true"><span id="mini-left"></span><span id="mini-pct"></span></div>
+
+  <div id="selbar" class="selbar" hidden>
+    <div class="swatches">
+      <button class="sw" data-color="yellow" aria-label="Yellow highlight"></button>
+      <button class="sw" data-color="green" aria-label="Green highlight"></button>
+      <button class="sw" data-color="blue" aria-label="Blue highlight"></button>
+      <button class="sw" data-color="pink" aria-label="Pink highlight"></button>
+    </div>
+    <span class="sep"></span>
+    <button class="selbtn" data-sel="note"><svg class="ic"><use href="#i-note"/></svg><span>Note</span></button>
+    <button class="selbtn" data-sel="define"><svg class="ic"><use href="#i-define"/></svg><span>Define</span></button>
+  </div>
+</section>
+
+<!-- ============ SHEETS / OVERLAYS ============ -->
+<div id="scrim" hidden></div>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" hidden>
+  <div class="sheet-head">
+    <h2 id="sheet-title"></h2>
+    <button id="sheet-close" class="round" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <div id="sheet-body"></div>
+</div>
+<div id="menu" class="popmenu" hidden>
+  <button data-menu="backup">Export backup…</button>
+  <button data-menu="restore">Restore backup…</button>
+  <button data-menu="sample">Add the guide book</button>
+  <button data-menu="about">About this app</button>
+</div>
+<div id="toast" role="status" hidden></div>
+<div id="busy" hidden><div class="spinner"></div><p id="busy-text">Adding book…</p></div>
+
+<input type="file" id="file-input" accept=".epub,.mobi,.azw3,.azw,.fb2,.fbz,.cbz,application/epub+zip" multiple hidden>
+<input type="file" id="backup-input" accept=".json,application/json" hidden>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
